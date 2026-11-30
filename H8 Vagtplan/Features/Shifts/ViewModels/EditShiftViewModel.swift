@@ -49,7 +49,7 @@ final class EditShiftViewModel {
         } else if shift.employeeId == nil {
             alert = .missingEmployee
             return false
-        } else if shift.status != .absent {
+        } else if shift.status != .callOff {
             shift.status = .assigned
         }
         

@@ -67,4 +67,15 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
             throw FirestoreError(error: error)
         }
     }
+    
+    /// Melde afbud på sin vagt så den bliver ledig igen.
+    func callOffShift(companyId: String, shiftId: String) async throws {
+        do {
+            try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").document(shiftId).updateData([
+                "status": ShiftStatus.callOff.rawValue
+            ])
+        } catch {
+            throw FirestoreError(error: error)
+        }
+    }
 }

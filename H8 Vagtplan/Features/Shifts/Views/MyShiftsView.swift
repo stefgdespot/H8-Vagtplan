@@ -45,7 +45,7 @@ struct MyShiftsView: View {
                                     Spacer()
                                     
                                     Button("Meld afbud") {
-                                        
+                                        viewModel.alert = .confirmCallOff(shift.id)
                                     }
                                     .buttonStyle(.plain)
                                     .foregroundStyle(.red)
@@ -64,6 +64,23 @@ struct MyShiftsView: View {
         }
         .navigationTitle("Mine vagter")
         .navigationBarTitleDisplayMode(.large)
+        .alert(item: $viewModel.alert) { alert in
+            switch alert {
+            case .error(let message):
+                Alert(title: Text("Fejl"), message: Text(message))
+            case .confirmCallOff(let shiftId):
+                Alert(
+                    title: Text("Mel afbud?"),
+                    message: Text("Vagten bliver ledig, så en anden kan tage den"),
+                    primaryButton: .destructive(Text("Meld afbud")) {
+                        Task {
+                            await viewModel.callOffShift(shiftId: shiftId)
+                        }
+                    },
+                    secondaryButton: .cancel(Text("Annuller"))
+                )
+            }
+        }
     }
 }
 

@@ -19,7 +19,7 @@ struct DutyScheduleRow: View {
                 case .available:
                     Text("Ledig")
                         .foregroundStyle(.green)
-                case .absent:
+                case .callOff:
                     employeeName(shift: shift)
                         .foregroundStyle(.red)
                 }
@@ -37,7 +37,7 @@ struct DutyScheduleRow: View {
         case .failed(let message):
             Text(message)
         case .loaded:
-            Text(shift.status == .absent ? "Afbud - \(name)" : name)
+            Text(shift.status == .callOff ? "Afbud - \(name)" : name)
         }
     }
 }
