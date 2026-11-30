@@ -44,11 +44,15 @@ struct MyShiftsView: View {
                                     
                                     Spacer()
                                     
-                                    Button("Meld afbud") {
-                                        
+                                    if viewModel.isLoading {
+                                        ProgressView()
+                                    } else {
+                                        Button("Meld afbud") {
+                                            viewModel.alert = .confirmCallOff(shift)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .foregroundStyle(.red)
                                     }
-                                    .buttonStyle(.plain)
-                                    .foregroundStyle(.red)
                                 }
                             }
                         }
@@ -64,6 +68,23 @@ struct MyShiftsView: View {
         }
         .navigationTitle("Mine vagter")
         .navigationBarTitleDisplayMode(.large)
+        .alert(item: $viewModel.alert) { alert in
+            switch alert {
+            case .error(let message):
+                Alert(title: Text("Fejl"), message: Text(message))
+            case .confirmCallOff(let shift):
+                Alert(
+                    title: Text("Mel afbud?"),
+                    message: Text("Vagten bliver ledig, så en anden kan tage den"),
+                    primaryButton: .destructive(Text("Meld afbud")) {
+                        Task {
+                            await viewModel.callOffShift(shift: shift)
+                        }
+                    },
+                    secondaryButton: .cancel(Text("Annuller"))
+                )
+            }
+        }
     }
 }
 

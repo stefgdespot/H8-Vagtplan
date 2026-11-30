@@ -15,8 +15,6 @@ final class EditShiftViewModel {
     private let shiftStore: ShiftStore
     private let shiftService: ShiftServiceProtocol
     
-    var assignment: ShiftAssignment
-    
     private(set) var isLoadingSave = false
     private(set) var isLoadingDelete = false
     var alert: AlertType?
@@ -25,11 +23,10 @@ final class EditShiftViewModel {
         isLoadingSave || isLoadingDelete
     }
     
-    init(shift: Shift, userStore: UserStore, shiftStore: ShiftStore, shiftService: ShiftServiceProtocol = ShiftService()) {
+    init(userStore: UserStore, shiftStore: ShiftStore, shiftService: ShiftServiceProtocol = ShiftService()) {
         self.userStore = userStore
         self.shiftStore = shiftStore
         self.shiftService = shiftService
-        assignment = shift.status == .available ? .available : .employee
     }
     
     func editShift(shift: Shift) async -> Bool {
@@ -40,7 +37,7 @@ final class EditShiftViewModel {
         
         var shift = shift
         
-        if assignment == .available {
+        if shift.status == .available {
             shift.status = .available
             shift.employeeId = nil
         } else if shift.employeeId == nil || (shift.employeeId ?? "").isEmpty  {
@@ -49,8 +46,9 @@ final class EditShiftViewModel {
         } else if shift.employeeId == nil {
             alert = .missingEmployee
             return false
-        } else if shift.status != .absent {
+        } else {
             shift.status = .assigned
+            shift.calledOffBy = nil
         }
         
         let calendar = Calendar.current

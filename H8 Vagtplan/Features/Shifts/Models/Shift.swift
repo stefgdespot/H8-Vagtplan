@@ -7,6 +7,7 @@ struct Shift: Identifiable, Codable, Hashable {
     var endsAt: Date
     var employeeId: String?
     var status: ShiftStatus
+    var calledOffBy: String?
     
     static let mockShift = Shift(
         id: "shiftId",
@@ -17,9 +18,9 @@ struct Shift: Identifiable, Codable, Hashable {
     )
     
     static let mockShifts: [Shift] = [
-        .init(id: "shiftId1", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .assigned),
+        mockShift,
         .init(id: "shiftId2", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available),
-        .init(id: "shiftId3", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .absent),
+        .init(id: "shiftId3", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available, calledOffBy: "employeeId"),
         .init(id: "shiftId4", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .assigned),
         .init(id: "shiftId5", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available)
     ]

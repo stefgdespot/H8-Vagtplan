@@ -17,7 +17,7 @@ final class CreateShiftViewModel {
     var date: Date = .now
     var startTime: Date = Calendar.current.date(bySettingHour: 8, minute: 45, second: 0, of: .now) ?? .now
     var endTime: Date = Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: .now) ?? .now
-    var assignment: ShiftAssignment = .employee
+    var status: ShiftStatus = .assigned
     var employeeId = ""
     
     var alert: AlertType?
@@ -35,7 +35,7 @@ final class CreateShiftViewModel {
             return false
         }
         
-        if assignment == .employee && employeeId.isEmpty {
+        if status == .assigned && employeeId.isEmpty {
             alert = .missingEmployee
             return false
         }
@@ -63,8 +63,9 @@ final class CreateShiftViewModel {
         let shift = Shift(
             startsAt: startsAt,
             endsAt: endsAt,
-            employeeId: assignment == .available ? nil : employeeId,
-            status: assignment == .available ? .available : .assigned
+            employeeId: status == .available ? nil : employeeId,
+            status: status,
+            calledOffBy: nil
         )
         
         do {

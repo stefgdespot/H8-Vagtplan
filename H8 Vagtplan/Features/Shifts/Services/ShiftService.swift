@@ -1,7 +1,7 @@
 import Foundation
 import FirebaseFirestore
 
-/// Står for at oprette vagter, redigere vagter, slette vagter og hente vagter for virksomheden med Firebase Firestore.
+/// Står for at oprette vagter, redigere vagter, slette vagter hente vagter og melde afbud for virksomheden med Firebase Firestore.
 nonisolated final class ShiftService: ShiftServiceProtocol {
     
     /// Henter vagter fra en virksomhed.
@@ -19,7 +19,13 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     
     func fetchEmployeeShifts(companyId: String, userId: String) async throws -> [Shift] {
         do {
-            let snapshot = try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").whereField("employeeId", isEqualTo: userId).getDocuments()
+            let snapshot = try await Firestore.firestore()
+                .collection("companies")
+                .document(companyId)
+                .collection("shifts")
+                .whereField("employeeId", isEqualTo: userId)
+                .whereField("status", isEqualTo: ShiftStatus.assigned.rawValue)
+                .getDocuments()
             
             return try snapshot.documents.map { document in
                 try document.data(as: Shift.self)
@@ -43,11 +49,21 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     /// Redigere en vagt.
     func editShift(companyId: String, shift: Shift) async throws {
         guard let shiftId = shift.id else {
-            throw FirestoreError.unknown
+            throw ShiftError.shiftNotFound
         }
         
         do {
-            let data = try Firestore.Encoder().encode(shift)
+            var data = try Firestore.Encoder().encode(shift)
+            
+            // nil kommer ikke med når vagten encodes, så feltet slettes.
+            if shift.calledOffBy == nil {
+                // Sætter på den encodede data at calledOffBy skal fjernes når vi updater data.
+                data["calledOffBy"] = FieldValue.delete()
+            }
+            
+            if shift.employeeId == nil {
+                data["employeeId"] = FieldValue.delete()
+            }
             
             try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").document(shiftId).updateData(data)
         } catch {
@@ -63,6 +79,27 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
         
         do {
             try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").document(shiftId).delete()
+        } catch {
+            throw FirestoreError(error: error)
+        }
+    }
+    
+    /// Melde afbud på sin vagt så den bliver ledig igen.
+    func callOffShift(companyId: String, shift: Shift) async throws {
+        guard let shiftId = shift.id else {
+            throw ShiftError.shiftNotFound
+        }
+        
+        guard let employeeId = shift.employeeId else {
+            throw ShiftError.employeeNotFound
+        }
+        
+        do {
+            try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").document(shiftId).updateData([
+                "status": ShiftStatus.available.rawValue,
+                "employeeId": FieldValue.delete(),
+                "calledOffBy": employeeId
+            ])
         } catch {
             throw FirestoreError(error: error)
         }
