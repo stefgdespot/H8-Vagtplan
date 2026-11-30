@@ -5,6 +5,8 @@ protocol ShiftServiceProtocol {
     
     func fetchEmployeeShifts(companyId: String, userId: String) async throws -> [Shift]
     
+    func fetchAvailableShifts(companyId: String) async throws -> [Shift]
+    
     func createShift(companyId: String, shift: Shift) async throws
     
     func editShift(companyId: String, shift: Shift) async throws

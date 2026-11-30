@@ -11,8 +11,8 @@ struct Shift: Identifiable, Codable, Hashable {
     
     static let mockShift = Shift(
         id: "shiftId",
-        startsAt: Calendar.current.date(bySettingHour: 8, minute: 45, second: 0, of: .now) ?? .now,
-        endsAt: Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: .now) ?? .now,
+        startsAt: Calendar.current.date(bySettingHour: 8, minute: 45, second: 0, of: .now.addingTimeInterval(60 * 60 * 24)) ?? .now,
+        endsAt: Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: .now.addingTimeInterval(60 * 60 * 24)) ?? .now,
         employeeId: "employeeId",
         status: .assigned
     )

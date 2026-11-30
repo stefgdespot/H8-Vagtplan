@@ -29,6 +29,15 @@ nonisolated final class MockShiftService: ShiftServiceProtocol {
         return Shift.mockShifts
     }
     
+    func fetchAvailableShifts(companyId: String) async throws -> [Shift] {
+        if let error {
+            throw error
+        }
+        
+        // Filtrerer kun på mockShifts som er available.
+        return Shift.mockShifts.filter { $0.status == .available }
+    }
+    
     func createShift(companyId: String, shift: Shift) async throws {
         if let error {
             throw error

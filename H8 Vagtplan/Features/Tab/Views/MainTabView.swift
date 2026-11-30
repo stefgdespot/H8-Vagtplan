@@ -43,7 +43,7 @@ struct MainTabView: View {
                 
                 Tab("Ledige vagter", systemImage: "calendar.badge.plus", value: .availableShits) {
                     NavigationStack {
-                        Text("Ledige vagter")
+                        AvailableShiftsView(userStore: userStore)
                     }
                 }
             }
