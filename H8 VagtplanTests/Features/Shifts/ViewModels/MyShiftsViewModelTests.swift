@@ -71,4 +71,19 @@ struct MyShiftsViewModelTests {
 
         #expect(service.fetchCount == 1)
     }
+    
+    /// Unit test for at refresh henter vagterne igen.
+    @Test("refresh fetches employee shifts again")
+    func refreshFetchesEmployeeShiftsAgain() async {
+        let userStore = UserStore(userService: MockUserService())
+        userStore.currentUser = .mockEmployeeUser
+
+        let service = MockShiftService()
+        let vm = MyShiftsViewModel(userStore: userStore, shiftService: service)
+
+        await vm.fetchEmployeeShifts()
+        await vm.refresh()
+
+        #expect(service.fetchCount == 2)
+    }
 }
