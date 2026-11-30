@@ -7,22 +7,21 @@ struct Shift: Identifiable, Codable, Hashable {
     var endsAt: Date
     var employeeId: String?
     var status: ShiftStatus
-    let calledOffBy: String?
+    var calledOffBy: String?
     
     static let mockShift = Shift(
         id: "shiftId",
         startsAt: Calendar.current.date(bySettingHour: 8, minute: 45, second: 0, of: .now) ?? .now,
         endsAt: Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: .now) ?? .now,
         employeeId: "employeeId",
-        status: .assigned,
-        calledOffBy: nil
+        status: .assigned
     )
     
     static let mockShifts: [Shift] = [
         mockShift,
-        .init(id: "shiftId2", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available, calledOffBy: nil),
+        .init(id: "shiftId2", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available),
         .init(id: "shiftId3", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available, calledOffBy: "employeeId"),
-        .init(id: "shiftId4", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .assigned, calledOffBy: nil),
-        .init(id: "shiftId5", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available, calledOffBy: nil)
+        .init(id: "shiftId4", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .assigned),
+        .init(id: "shiftId5", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available)
     ]
 }

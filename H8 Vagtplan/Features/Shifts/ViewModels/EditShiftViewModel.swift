@@ -48,6 +48,7 @@ final class EditShiftViewModel {
             return false
         } else {
             shift.status = .assigned
+            shift.calledOffBy = nil
         }
         
         let calendar = Calendar.current

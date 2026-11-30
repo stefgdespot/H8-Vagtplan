@@ -81,7 +81,7 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
         }
         
         guard let employeeId = shift.employeeId else {
-            throw ShiftError.shiftNotFound
+            throw ShiftError.employeeNotFound
         }
         
         do {
