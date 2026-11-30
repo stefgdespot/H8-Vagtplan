@@ -86,4 +86,37 @@ struct MyShiftsViewModelTests {
 
         #expect(service.fetchCount == 2)
     }
+    
+    /// Unit test for at vagten fjernes fra listen når afbuddet lykkes.
+    @Test("callOffShift succeeds and removes the shift")
+    func callOffShiftSucceedsAndRemovesTheShift() async {
+        let userStore = UserStore(userService: MockUserService())
+        userStore.currentUser = .mockEmployeeUser
+
+        let vm = MyShiftsViewModel(userStore: userStore, shiftService: MockShiftService())
+
+        await vm.fetchEmployeeShifts()
+        await vm.callOffShift(shiftId: "shiftId1")
+
+        #expect(vm.alert == nil)
+        #expect(vm.shifts.count == 4)
+    }
+
+    /// Unit test for at vagten bliver i listen når afbuddet fejler.
+    @Test("callOffShift fails and keeps the shift")
+    func callOffShiftFailsAndKeepsTheShift() async {
+        let userStore = UserStore(userService: MockUserService())
+        userStore.currentUser = .mockEmployeeUser
+
+        let error = FirestoreError.unknown
+        let service = MockShiftService()
+        let vm = MyShiftsViewModel(userStore: userStore, shiftService: service)
+
+        await vm.fetchEmployeeShifts()
+        service.error = error
+        await vm.callOffShift(shiftId: "shiftId1")
+
+        #expect(vm.alert == .error(error.localizedDescription))
+        #expect(vm.shifts.count == 5)
+    }
 }
