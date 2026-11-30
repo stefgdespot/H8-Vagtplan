@@ -42,4 +42,18 @@ struct MyShiftsViewModelTests {
         #expect(vm.shifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
+    
+    /// Unit test for at vagterne ikke hentes når brugeren ikke har en virksomhed.
+    @Test("fetchEmployeeShifts fails when user does not have company")
+    func fetchEmployeeShiftsFailsWhenUserDoesNotHaveCompany() async {
+        let userStore = UserStore(userService: MockUserService())
+        userStore.currentUser = User(id: "employeeId", name: "John Doe", email: "johndoe@mail.com", createdAt: .now, companyId: nil, role: .employee)
+
+        let vm = MyShiftsViewModel(userStore: userStore, shiftService: MockShiftService())
+
+        await vm.fetchEmployeeShifts()
+
+        #expect(vm.shifts.isEmpty)
+        #expect(!vm.hasLoaded)
+    }
 }
