@@ -56,4 +56,19 @@ struct MyShiftsViewModelTests {
         #expect(vm.shifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
+    
+    /// Unit test for at vagterne ikke hentes igen.
+    @Test("fetchEmployeeShifts does not fetch again")
+    func fetchEmployeeShiftsDoesNotFetchAgain() async {
+        let userStore = UserStore(userService: MockUserService())
+        userStore.currentUser = .mockEmployeeUser
+
+        let service = MockShiftService()
+        let vm = MyShiftsViewModel(userStore: userStore, shiftService: service)
+
+        await vm.fetchEmployeeShifts()
+        await vm.fetchEmployeeShifts()
+
+        #expect(service.fetchCount == 1)
+    }
 }
