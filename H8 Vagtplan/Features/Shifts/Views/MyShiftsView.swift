@@ -9,29 +9,6 @@ struct MyShiftsView: View {
     
     var body: some View {
         List {
-            Section("Næste vagt") {
-                VStack(alignment: .leading) {
-                    Text("mandag den 16. november 2026")
-                        .foregroundStyle(.secondary)
-                    
-                    Text("8:00 - 14:00")
-                        .font(.title)
-                        .fontWeight(.semibold)
-                    
-                    Button {
-                        
-                    } label: {
-                        Text("Meld afbud")
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 50)
-                            .font(.headline)
-                            .background(.red.opacity(0.2), in: .capsule)
-                            .foregroundStyle(.red)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            
             switch viewModel.loadingState {
             case .loading:
                 ProgressView("Henter vagter...")
@@ -62,7 +39,17 @@ struct MyShiftsView: View {
                     ForEach(days.keys.sorted(), id: \.self) { day in
                         Section(day.formatted(.dateTime.weekday(.wide).day().month(.wide).year().locale(Locale(identifier: "da_DK")))) {
                             ForEach(days[day] ?? []) { shift in
-                                Text(shift.status.rawValue)
+                                HStack {
+                                    Text("\(shift.startsAt.formatted(date: .omitted, time: .shortened)) - \(shift.endsAt.formatted(date: .omitted, time: .shortened))")
+                                    
+                                    Spacer()
+                                    
+                                    Button("Meld afbud") {
+                                        
+                                    }
+                                    .buttonStyle(.plain)
+                                    .foregroundStyle(.red)
+                                }
                             }
                         }
                     }
