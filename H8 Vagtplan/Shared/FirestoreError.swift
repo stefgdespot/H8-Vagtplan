@@ -37,7 +37,7 @@ enum FirestoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .permissionDenied:
-            return "Du har ikke adgang til at gemme dataen."
+            return "Du har ikke adgang."
         case .unauthenticated:
             return "Du er ikke logget ind. Log ind og prøv igen."
         case .unavailable:
@@ -45,7 +45,7 @@ enum FirestoreError: LocalizedError {
         case .deadlineExceeded:
             return "Det tog for lang tid. Prøv igen."
         case .resourceExhausted:
-            return "For mange forespørgsler. Vent lidt og prøv igen."
+            return "For mange forsøg. Vent lidt og prøv igen."
         case .companyNotFound:
             return "Der findes ingen virksomhed med den kode."
         case .unknown:

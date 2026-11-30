@@ -20,6 +20,8 @@ nonisolated final class MockShiftService: ShiftServiceProtocol {
     }
     
     func fetchEmployeeShifts(companyId: String, userId: String) async throws -> [Shift] {
+        fetchCount += 1
+        
         if let error {
             throw error
         }

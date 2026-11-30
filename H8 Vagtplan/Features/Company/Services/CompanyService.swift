@@ -42,7 +42,7 @@ nonisolated final class CompanyService: CompanyServiceProtocol {
         
         let snapshot: QuerySnapshot
         do {
-            snapshot = try await Firestore.firestore().collection("companies").whereField("inviteCode", isEqualTo: code).getDocuments()
+            snapshot = try await Firestore.firestore().collection("companies").whereField("inviteCode", isEqualTo: code.uppercased()).getDocuments()
         } catch {
             throw FirestoreError(error: error)
         }
