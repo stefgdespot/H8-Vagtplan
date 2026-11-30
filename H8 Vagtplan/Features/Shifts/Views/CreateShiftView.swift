@@ -22,17 +22,17 @@ struct CreateShiftView: View {
             .disabled(createShiftViewModel.isLoading)
             
             Section("Hvem skal have vagten") {
-                Picker("", selection: $createShiftViewModel.assignment) {
+                Picker("", selection: $createShiftViewModel.status) {
                     Text("Medarbejder")
-                        .tag(ShiftAssignment.employee)
+                        .tag(ShiftStatus.assigned)
                     
                     Text("Ledig vagt")
-                        .tag(ShiftAssignment.available)
+                        .tag(ShiftStatus.available)
                 } 
                 .pickerStyle(.segmented)
                 .labelsHidden()
 
-                if createShiftViewModel.assignment == .employee {
+                if createShiftViewModel.status == .assigned {
                     switch employeeStore.loadingState {
                     case .loading:
                         ProgressView()

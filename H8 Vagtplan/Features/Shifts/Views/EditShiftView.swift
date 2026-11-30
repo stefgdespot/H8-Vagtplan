@@ -9,7 +9,7 @@ struct EditShiftView: View {
     @State private var shift: Shift
     
     init(shift: Shift, userStore: UserStore, shiftStore: ShiftStore, shiftService: ShiftServiceProtocol = ShiftService()) {
-        _viewModel = State(initialValue: EditShiftViewModel(shift: shift, userStore: userStore, shiftStore: shiftStore, shiftService: shiftService))
+        _viewModel = State(initialValue: EditShiftViewModel(userStore: userStore, shiftStore: shiftStore, shiftService: shiftService))
         _shift = State(initialValue: shift)
     }
     
@@ -25,17 +25,17 @@ struct EditShiftView: View {
             .disabled(viewModel.isLoading)
             
             Section("Hvem skal have vagten") {
-                Picker("", selection: $viewModel.assignment) {
+                Picker("", selection: $shift.status) {
                     Text("Medarbejder")
-                        .tag(ShiftAssignment.employee)
+                        .tag(ShiftStatus.assigned)
                     
                     Text("Ledig vagt")
-                        .tag(ShiftAssignment.available)
+                        .tag(ShiftStatus.available)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
 
-                if viewModel.assignment == .employee {
+                if shift.status == .assigned {
                     switch employeeStore.loadingState {
                     case .loading:
                         ProgressView()
@@ -73,7 +73,7 @@ struct EditShiftView: View {
                         ProgressView()
                             .tint(.white)
                     } else {
-                        Text("Opret vagt")
+                        Text("Rediger vagt")
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .center)

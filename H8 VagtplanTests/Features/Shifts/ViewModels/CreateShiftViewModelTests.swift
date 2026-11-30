@@ -5,15 +5,15 @@ import Foundation
 @MainActor
 struct CreateShiftViewModelTests {
 
-    /// Unit test for at vagten oprettes når assignment er medarbejder og en medarbejder er valgt.
-    @Test("createShift succeeds when assignment is employee and employee is selected")
-    func createShiftSucceedsWhenAssignmentIsEmployeeAndEmployeeIsSelected() async {
+    /// Unit test for at vagten oprettes når status er medarbejder og en medarbejder er valgt.
+    @Test("createShift succeeds when status is assigned and employee is selected")
+    func createShiftSucceedsWhenStatusIsAssignedAndEmployeeIsSelected() async {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = .mockOwnerUser
 
         let service = MockShiftService()
         let vm = CreateShiftViewModel(userStore: userStore, shiftStore: ShiftStore(shiftService: service), shiftService: service)
-        vm.assignment = .employee
+        vm.status = .assigned
         vm.employeeId = "employeeId"
 
         let success = await vm.createShift()
@@ -24,15 +24,15 @@ struct CreateShiftViewModelTests {
         #expect(service.shift?.status == .assigned)
     }
 
-    /// Unit test for at kaldet fejler når assignment er medarbejder og ingen medarbejder er valgt.
-    @Test("createShift fails when assignment is employee and employee is missing")
-    func createShiftFailsWhenAssignmentIsEmployeeAndEmployeeIsMissing() async {
+    /// Unit test for at kaldet fejler når status er medarbejder og ingen medarbejder er valgt.
+    @Test("createShift fails when status is assigned and employee is missing")
+    func createShiftFailsWhenStatusIsAssignedAndEmployeeIsMissing() async {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = .mockOwnerUser
 
         let service = MockShiftService()
         let vm = CreateShiftViewModel(userStore: userStore, shiftStore: ShiftStore(shiftService: service), shiftService: service)
-        vm.assignment = .employee
+        vm.status = .assigned
 
         let success = await vm.createShift()
 
@@ -46,7 +46,7 @@ struct CreateShiftViewModelTests {
     func createShiftFailsWhenUserHasNoCompany() async {
         let service = MockShiftService()
         let vm = CreateShiftViewModel(userStore: UserStore(userService: MockUserService()), shiftStore: ShiftStore(shiftService: service), shiftService: service)
-        vm.assignment = .employee
+        vm.status = .assigned
         vm.employeeId = "employeeId"
 
         let success = await vm.createShift()
@@ -57,14 +57,14 @@ struct CreateShiftViewModelTests {
     }
 
     /// Unit test for at en ledig vagt oprettes uden medarbejder.
-    @Test("createShift succeeds when assignment is available")
-    func createShiftSucceedsWhenAssignmentIsAvailable() async {
+    @Test("createShift succeeds when status is available")
+    func createShiftSucceedsWhenStatusIsAvailable() async {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = .mockOwnerUser
 
         let service = MockShiftService()
         let vm = CreateShiftViewModel(userStore: userStore, shiftStore: ShiftStore(shiftService: service), shiftService: service)
-        vm.assignment = .available
+        vm.status = .available
 
         let success = await vm.createShift()
 
@@ -83,7 +83,7 @@ struct CreateShiftViewModelTests {
         let error = FirestoreError.unknown
         let service = MockShiftService(error: error)
         let vm = CreateShiftViewModel(userStore: userStore, shiftStore: ShiftStore(shiftService: service), shiftService: service)
-        vm.assignment = .employee
+        vm.status = .assigned
         vm.employeeId = "employeeId"
 
         let success = await vm.createShift()

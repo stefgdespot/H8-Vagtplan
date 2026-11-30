@@ -5,14 +5,14 @@ import Foundation
 @MainActor
 struct EditShiftViewModelTests {
 
-    @Test("editShift succeeds when assignment is employee and employee is selected")
-    func editShiftSucceedsWhenAssignmentIsEmployeeAndEmployeeIsSelected() async {
+    @Test("editShift succeeds when status is assigned and employee is selected")
+    func editShiftSucceedsWhenStatusIsAssignedAndEmployeeIsSelected() async {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = .mockOwnerUser
         
         let shiftService = MockShiftService()
         let shift = Shift.mockShift
-        let vm = EditShiftViewModel(shift: shift, userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
+        let vm = EditShiftViewModel(userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
         
         let success = await vm.editShift(shift: shift)
         
@@ -22,8 +22,8 @@ struct EditShiftViewModelTests {
         #expect(shiftService.shift?.status == .assigned)
     }
     
-    @Test("editShift succeeds when assignment is available")
-    func editShiftSucceedsWhenAssignmentIsAvailable() async {
+    @Test("editShift succeeds when status is available")
+    func editShiftSucceedsWhenStatusIsAvailable() async {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = .mockOwnerUser
         
@@ -32,7 +32,7 @@ struct EditShiftViewModelTests {
         var shift = Shift.mockShift
         shift.status = .available
         
-        let vm = EditShiftViewModel(shift: shift, userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
+        let vm = EditShiftViewModel(userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
         
         let success = await vm.editShift(shift: shift)
         
@@ -52,7 +52,7 @@ struct EditShiftViewModelTests {
         
         let shift = Shift.mockShift
         
-        let vm = EditShiftViewModel(shift: shift, userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
+        let vm = EditShiftViewModel(userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
         
         let success = await vm.editShift(shift: shift)
         
@@ -71,7 +71,7 @@ struct EditShiftViewModelTests {
         let shiftStore = ShiftStore(shiftService: shiftService)
         shiftStore.shifts = [.mockShift]
 
-        let vm = EditShiftViewModel(shift: .mockShift, userStore: userStore, shiftStore: shiftStore, shiftService: shiftService)
+        let vm = EditShiftViewModel(userStore: userStore, shiftStore: shiftStore, shiftService: shiftService)
 
         let success = await vm.deleteShift(shift: .mockShift)
 
@@ -91,7 +91,7 @@ struct EditShiftViewModelTests {
         let shiftStore = ShiftStore(shiftService: shiftService)
         shiftStore.shifts = [.mockShift]
 
-        let vm = EditShiftViewModel(shift: .mockShift, userStore: userStore, shiftStore: shiftStore, shiftService: shiftService)
+        let vm = EditShiftViewModel(userStore: userStore, shiftStore: shiftStore, shiftService: shiftService)
 
         let success = await vm.deleteShift(shift: .mockShift)
 

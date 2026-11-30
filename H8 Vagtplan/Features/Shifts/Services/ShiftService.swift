@@ -49,7 +49,7 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     /// Redigere en vagt.
     func editShift(companyId: String, shift: Shift) async throws {
         guard let shiftId = shift.id else {
-            throw FirestoreError.unknown
+            throw ShiftError.shiftNotFound
         }
         
         do {
