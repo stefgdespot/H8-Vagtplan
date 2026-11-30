@@ -53,7 +53,17 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
         }
         
         do {
-            let data = try Firestore.Encoder().encode(shift)
+            var data = try Firestore.Encoder().encode(shift)
+            
+            // nil kommer ikke med når vagten encodes, så feltet slettes.
+            if shift.calledOffBy == nil {
+                // Sætter på den encodede data at calledOffBy skal fjernes når vi updater data.
+                data["calledOffBy"] = FieldValue.delete()
+            }
+            
+            if shift.employeeId == nil {
+                data["employeeId"] = FieldValue.delete()
+            }
             
             try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").document(shiftId).updateData(data)
         } catch {
