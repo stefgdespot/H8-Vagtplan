@@ -96,7 +96,7 @@ struct MyShiftsViewModelTests {
         let vm = MyShiftsViewModel(userStore: userStore, shiftService: MockShiftService())
 
         await vm.fetchEmployeeShifts()
-        await vm.callOffShift(shiftId: "shiftId1")
+        await vm.callOffShift(shift: .mockShift)
 
         #expect(vm.alert == nil)
         #expect(vm.shifts.count == 4)
@@ -114,7 +114,7 @@ struct MyShiftsViewModelTests {
 
         await vm.fetchEmployeeShifts()
         service.error = error
-        await vm.callOffShift(shiftId: "shiftId1")
+        await vm.callOffShift(shift: .mockShift)
 
         #expect(vm.alert == .error(error.localizedDescription))
         #expect(vm.shifts.count == 5)
