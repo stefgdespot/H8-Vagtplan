@@ -19,7 +19,13 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     
     func fetchEmployeeShifts(companyId: String, userId: String) async throws -> [Shift] {
         do {
-            let snapshot = try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").whereField("employeeId", isEqualTo: userId).getDocuments()
+            let snapshot = try await Firestore.firestore()
+                .collection("companies")
+                .document(companyId)
+                .collection("shifts")
+                .whereField("employeeId", isEqualTo: userId)
+                .whereField("status", isEqualTo: ShiftStatus.assigned.rawValue)
+                .getDocuments()
             
             return try snapshot.documents.map { document in
                 try document.data(as: Shift.self)

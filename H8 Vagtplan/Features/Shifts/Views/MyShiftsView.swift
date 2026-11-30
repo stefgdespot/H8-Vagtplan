@@ -44,11 +44,15 @@ struct MyShiftsView: View {
                                     
                                     Spacer()
                                     
-                                    Button("Meld afbud") {
-                                        viewModel.alert = .confirmCallOff(shift.id)
+                                    if viewModel.isLoading {
+                                        ProgressView()
+                                    } else {
+                                        Button("Meld afbud") {
+                                            viewModel.alert = .confirmCallOff(shift.id)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .foregroundStyle(.red)
                                     }
-                                    .buttonStyle(.plain)
-                                    .foregroundStyle(.red)
                                 }
                             }
                         }
