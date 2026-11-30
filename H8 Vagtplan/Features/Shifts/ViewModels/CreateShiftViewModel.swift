@@ -64,7 +64,8 @@ final class CreateShiftViewModel {
             startsAt: startsAt,
             endsAt: endsAt,
             employeeId: assignment == .available ? nil : employeeId,
-            status: assignment == .available ? .available : .assigned
+            status: assignment == .available ? .available : .assigned,
+            calledOffBy: nil
         )
         
         do {

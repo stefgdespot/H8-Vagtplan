@@ -5,7 +5,7 @@ import Foundation
 final class MyShiftsViewModel {
     enum AlertType: Identifiable, Hashable {
         case error(String)
-        case confirmCallOff(String?)
+        case confirmCallOff(Shift)
         
         var id: Self { self }
     }
@@ -50,20 +50,15 @@ final class MyShiftsViewModel {
         }
     }
     
-    func callOffShift(shiftId: String?) async {
+    func callOffShift(shift: Shift) async {
         guard let companyId = userStore.currentUser?.companyId else {
             alert = .error("Du er ikke tilmeldt en virksomhed.")
             return
         }
         
-        guard let shiftId else {
-            alert = .error("Vagten findes ikke.")
-            return
-        }
-        
         do {
-            try await shiftService.callOffShift(companyId: companyId, shiftId: shiftId)
-            shifts.removeAll(where: { $0.id == shiftId })
+            try await shiftService.callOffShift(companyId: companyId, shift: shift)
+            shifts.removeAll(where: { $0.id == shift.id })
         } catch {
             alert = .error(error.localizedDescription)
         }

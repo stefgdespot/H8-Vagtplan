@@ -48,7 +48,7 @@ struct MyShiftsView: View {
                                         ProgressView()
                                     } else {
                                         Button("Meld afbud") {
-                                            viewModel.alert = .confirmCallOff(shift.id)
+                                            viewModel.alert = .confirmCallOff(shift)
                                         }
                                         .buttonStyle(.plain)
                                         .foregroundStyle(.red)
@@ -72,13 +72,13 @@ struct MyShiftsView: View {
             switch alert {
             case .error(let message):
                 Alert(title: Text("Fejl"), message: Text(message))
-            case .confirmCallOff(let shiftId):
+            case .confirmCallOff(let shift):
                 Alert(
                     title: Text("Mel afbud?"),
                     message: Text("Vagten bliver ledig, så en anden kan tage den"),
                     primaryButton: .destructive(Text("Meld afbud")) {
                         Task {
-                            await viewModel.callOffShift(shiftId: shiftId)
+                            await viewModel.callOffShift(shift: shift)
                         }
                     },
                     secondaryButton: .cancel(Text("Annuller"))

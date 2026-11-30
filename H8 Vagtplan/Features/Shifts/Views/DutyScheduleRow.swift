@@ -17,11 +17,13 @@ struct DutyScheduleRow: View {
                     employeeName(shift: shift)
                         .foregroundStyle(.gray)
                 case .available:
-                    Text("Ledig")
-                        .foregroundStyle(.green)
-                case .callOff:
-                    employeeName(shift: shift)
-                        .foregroundStyle(.red)
+                    if shift.calledOffBy != nil {
+                        employeeName(shift: shift)
+                            .foregroundStyle(.red)
+                    } else {
+                        Text("Ledig")
+                            .foregroundStyle(.green)
+                    }
                 }
             }
         }
@@ -29,15 +31,19 @@ struct DutyScheduleRow: View {
     
     @ViewBuilder
     private func employeeName(shift: Shift) -> some View {
-        let name = employeeStore.employees.first { $0.id == shift.employeeId }?.name ?? "Ingen medarbejder"
-        
         switch employeeStore.loadingState {
         case .loading:
             ProgressView()
         case .failed(let message):
             Text(message)
         case .loaded:
-            Text(shift.status == .callOff ? "Afbud - \(name)" : name)
+            if let calledOffBy = shift.calledOffBy {
+                let name = employeeStore.employees.first { $0.id == calledOffBy }?.name ?? "Ingen medarbejder"
+                Text("Afbud - \(name)")
+            } else {
+                let name = employeeStore.employees.first { $0.id == shift.employeeId }?.name ?? "Ingen medarbejder"
+                Text(name)
+            }
         }
     }
 }

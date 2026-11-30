@@ -1,7 +1,7 @@
 import Foundation
 import FirebaseFirestore
 
-/// Står for at oprette vagter, redigere vagter, slette vagter og hente vagter for virksomheden med Firebase Firestore.
+/// Står for at oprette vagter, redigere vagter, slette vagter hente vagter og melde afbud for virksomheden med Firebase Firestore.
 nonisolated final class ShiftService: ShiftServiceProtocol {
     
     /// Henter vagter fra en virksomhed.
@@ -75,10 +75,20 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     }
     
     /// Melde afbud på sin vagt så den bliver ledig igen.
-    func callOffShift(companyId: String, shiftId: String) async throws {
+    func callOffShift(companyId: String, shift: Shift) async throws {
+        guard let shiftId = shift.id else {
+            throw ShiftError.shiftNotFound
+        }
+        
+        guard let employeeId = shift.employeeId else {
+            throw ShiftError.shiftNotFound
+        }
+        
         do {
             try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").document(shiftId).updateData([
-                "status": ShiftStatus.callOff.rawValue
+                "status": ShiftStatus.available.rawValue,
+                "employeeId": FieldValue.delete(),
+                "calledOffBy": employeeId
             ])
         } catch {
             throw FirestoreError(error: error)
