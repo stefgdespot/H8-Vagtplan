@@ -62,7 +62,7 @@ final class AvailableShiftsViewModel {
         defer { isLoadingShiftId = nil }
         
         do {
-            
+            try await shiftService.takeShift(companyId: companyId, shift: shift, userId: userId)
         } catch {
             alert = .error(error.localizedDescription)
         }

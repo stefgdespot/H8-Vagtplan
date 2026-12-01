@@ -131,7 +131,18 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     }
     
     /// Tage en vagt
-    func takeShift(companyId: String, shiftId: String, userId: String) async throws {
+    func takeShift(companyId: String, shift: Shift, userId: String) async throws {
+        guard let shiftId = shift.id else {
+            throw ShiftError.shiftNotFound
+        }
         
+        do {
+            try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").document(shiftId).updateData([
+                "status": ShiftStatus.assigned.rawValue,
+                "employeeId": userId
+            ])
+        } catch {
+            throw FirestoreError(error: error)
+        }
     }
 }
