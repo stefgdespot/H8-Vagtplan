@@ -3,12 +3,21 @@ import Foundation
 @MainActor
 @Observable
 final class AvailableShiftsViewModel {
+    enum AlertType: Identifiable, Hashable {
+        case error(String)
+        case confirmTakeShift(Shift)
+        
+        var id: Self { self }
+    }
+    
     private let userStore: UserStore
     private let shiftService: ShiftServiceProtocol
     
     var shifts: [Shift] = []
     private(set) var loadingState: LoadingState = .loading
     private(set) var hasLoaded = false
+    var alert: AlertType?
+    private(set) var isLoadingShiftId: String?
     
     init(userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
         self.userStore = userStore
@@ -35,5 +44,27 @@ final class AvailableShiftsViewModel {
     func refresh() async {
         hasLoaded = false
         await fetchAvailableShifts()
+    }
+    
+    func takeShift(shift: Shift) async {
+        guard let userId = userStore.currentUser?.id else {
+            alert = .error("Du er ikke logget ind. Log ind og prøv igen.")
+            return
+        }
+        
+        guard let companyId = userStore.currentUser?.companyId else {
+            alert = .error("Du er ikke tilmeldt en virksomhed.")
+            return
+        }
+        
+        isLoadingShiftId = shift.id
+        
+        defer { isLoadingShiftId = nil }
+        
+        do {
+            
+        } catch {
+            alert = .error(error.localizedDescription)
+        }
     }
 }

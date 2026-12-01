@@ -44,12 +44,17 @@ struct AvailableShiftsView: View {
                                     
                                     Spacer()
                                     
-                                    Button("Tag vagt") {
-                                        
+                                    if viewModel.isLoadingShiftId == shift.id {
+                                        ProgressView()
+                                    } else {
+                                        Button("Tag vagt") {
+                                            viewModel.alert = .confirmTakeShift(shift)
+                                        }
+                                        .buttonStyle(.plain)
+                                        .font(.headline)
+                                        .foregroundStyle(.main)
+                                        .disabled(viewModel.isLoadingShiftId != nil)
                                     }
-                                    .buttonStyle(.plain)
-                                    .font(.headline)
-                                    .foregroundStyle(.main)
                                 }
                             }
                         }
@@ -65,6 +70,26 @@ struct AvailableShiftsView: View {
         }
         .navigationTitle("Ledige vagter")
         .navigationBarTitleDisplayMode(.large)
+        .alert(item: $viewModel.alert) { alert in
+            switch alert {
+            case .error(let message):
+                return Alert(title: Text("Fejl"), message: Text(message))
+            case .confirmTakeShift(let shift):
+                let day = shift.startsAt.formatted(.dateTime.weekday(.wide).day().month(.wide).year().locale(Locale(identifier: "da_DK")))
+                let time = "\(shift.startsAt.formatted(date: .omitted, time: .shortened)) - \(shift.endsAt.formatted(date: .omitted, time: .shortened))"
+
+                return Alert(
+                    title: Text("Tag vagt?"),
+                    message: Text("\(day), \(time)"),
+                    primaryButton: .default(Text("Tag vagt")) {
+                        Task {
+                            await viewModel.takeShift(shift: shift)
+                        }
+                    },
+                    secondaryButton: .cancel(Text("Annuller"))
+                )
+            }
+        }
     }
 }
 

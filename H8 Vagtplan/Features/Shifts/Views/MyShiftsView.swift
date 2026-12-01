@@ -41,7 +41,7 @@ struct MyShiftsView: View {
                                     
                                     Spacer()
                                     
-                                    if viewModel.isLoading {
+                                    if viewModel.isLoadingShiftId == shift.id {
                                         ProgressView()
                                     } else {
                                         Button("Meld afbud") {
@@ -49,6 +49,7 @@ struct MyShiftsView: View {
                                         }
                                         .buttonStyle(.plain)
                                         .foregroundStyle(.red)
+                                        .disabled(viewModel.isLoadingShiftId != nil)
                                     }
                                 }
                             }

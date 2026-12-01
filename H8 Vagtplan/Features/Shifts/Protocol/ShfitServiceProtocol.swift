@@ -14,4 +14,6 @@ protocol ShiftServiceProtocol {
     func deleteShift(companyId: String, shift: Shift) async throws
     
     func callOffShift(companyId: String, shift: Shift) async throws
+    
+    func takeShift(companyId: String, shiftId: String, userId: String) async throws
 }

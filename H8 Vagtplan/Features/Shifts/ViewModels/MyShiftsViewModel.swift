@@ -17,7 +17,7 @@ final class MyShiftsViewModel {
     private(set) var loadingState: LoadingState = .loading
     private(set) var hasLoaded = false
     var alert: AlertType?
-    private(set) var isLoading = false
+    private(set) var isLoadingShiftId: String?
     
     init(userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
         self.userStore = userStore
@@ -37,10 +37,6 @@ final class MyShiftsViewModel {
             return
         }
         
-        isLoading = true
-        
-        defer { isLoading = false }
-        
         do {
             shifts = try await shiftService.fetchEmployeeShifts(companyId: companyId, userId: userId)
             loadingState = .loaded
@@ -55,6 +51,10 @@ final class MyShiftsViewModel {
             alert = .error("Du er ikke tilmeldt en virksomhed.")
             return
         }
+        
+        isLoadingShiftId = shift.id
+        
+        defer { isLoadingShiftId = nil }
         
         do {
             try await shiftService.callOffShift(companyId: companyId, shift: shift)
