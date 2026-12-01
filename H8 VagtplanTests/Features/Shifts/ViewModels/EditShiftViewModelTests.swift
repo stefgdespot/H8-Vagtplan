@@ -12,7 +12,7 @@ struct EditShiftViewModelTests {
         
         let shiftService = MockShiftService()
         let shift = Shift.mockShift
-        let vm = EditShiftViewModel(userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
+        let vm = EditShiftViewModel(userStore: userStore, shiftStore: ShiftStore(), shiftService: shiftService)
         
         let success = await vm.editShift(shift: shift)
         
@@ -32,7 +32,7 @@ struct EditShiftViewModelTests {
         var shift = Shift.mockShift
         shift.status = .available
         
-        let vm = EditShiftViewModel(userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
+        let vm = EditShiftViewModel(userStore: userStore, shiftStore: ShiftStore(), shiftService: shiftService)
         
         let success = await vm.editShift(shift: shift)
         
@@ -52,7 +52,7 @@ struct EditShiftViewModelTests {
         
         let shift = Shift.mockShift
         
-        let vm = EditShiftViewModel(userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
+        let vm = EditShiftViewModel(userStore: userStore, shiftStore: ShiftStore(), shiftService: shiftService)
         
         let success = await vm.editShift(shift: shift)
         
@@ -68,7 +68,7 @@ struct EditShiftViewModelTests {
         userStore.currentUser = .mockOwnerUser
 
         let shiftService = MockShiftService()
-        let shiftStore = ShiftStore(shiftService: shiftService)
+        let shiftStore = ShiftStore()
         shiftStore.shifts = [.mockShift]
 
         let vm = EditShiftViewModel(userStore: userStore, shiftStore: shiftStore, shiftService: shiftService)
@@ -88,7 +88,7 @@ struct EditShiftViewModelTests {
 
         let error = FirestoreError.unknown
         let shiftService = MockShiftService(error: error)
-        let shiftStore = ShiftStore(shiftService: shiftService)
+        let shiftStore = ShiftStore()
         shiftStore.shifts = [.mockShift]
 
         let vm = EditShiftViewModel(userStore: userStore, shiftStore: shiftStore, shiftService: shiftService)

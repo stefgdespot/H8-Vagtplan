@@ -10,10 +10,10 @@ struct DutyScheduleView: View {
     private let userStore: UserStore
     
     init(userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
-        let shiftStore = ShiftStore(shiftService: shiftService)
+        let shiftStore = ShiftStore()
         
         _shiftStore = State(initialValue: shiftStore)
-        _viewModel = State(initialValue: DutyScheduleViewModel(shiftStore: shiftStore, userStore: userStore))
+        _viewModel = State(initialValue: DutyScheduleViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: shiftService))
         self.userStore = userStore
     }
 

@@ -5,13 +5,15 @@ import Foundation
 final class DutyScheduleViewModel {
     private let shiftStore: ShiftStore
     private let userStore: UserStore
+    private let shiftService: ShiftServiceProtocol
     
     private(set) var loadingState: LoadingState = .loading
     private(set) var hasLoaded = false
     
-    init(shiftStore: ShiftStore, userStore: UserStore) {
+    init(shiftStore: ShiftStore, userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
         self.shiftStore = shiftStore
         self.userStore = userStore
+        self.shiftService = shiftService
     }
     
     func fetchShifts() async {
@@ -23,7 +25,7 @@ final class DutyScheduleViewModel {
         }
         
         do {
-            try await shiftStore.fetchShifts(companyId: companyId)
+            shiftStore.shifts = try await shiftService.fetchShifts(companyId: companyId)
             loadingState = .loaded
             hasLoaded = true
         } catch {
