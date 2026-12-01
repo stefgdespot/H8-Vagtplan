@@ -63,6 +63,7 @@ final class AvailableShiftsViewModel {
         
         do {
             try await shiftService.takeShift(companyId: companyId, shift: shift, userId: userId)
+            shifts.removeAll { $0.id == shift.id }
         } catch {
             alert = .error(error.localizedDescription)
         }
