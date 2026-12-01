@@ -7,7 +7,12 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     /// Henter vagter fra en virksomhed.
     func fetchShifts(companyId: String) async throws -> [Shift] {
         do {
-            let snapshot = try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").getDocuments()
+            let snapshot = try await Firestore.firestore()
+                .collection("companies")
+                .document(companyId)
+                .collection("shifts")
+                .whereField("endsAt", isGreaterThan: Date.now)
+                .getDocuments()
             
             return try snapshot.documents.map { document in
                 try document.data(as: Shift.self)
@@ -25,6 +30,7 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
                 .collection("shifts")
                 .whereField("employeeId", isEqualTo: userId)
                 .whereField("status", isEqualTo: ShiftStatus.assigned.rawValue)
+                .whereField("endsAt", isGreaterThan: Date.now)
                 .getDocuments()
             
             return try snapshot.documents.map { document in

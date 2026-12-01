@@ -20,10 +20,7 @@ struct MyShiftsView: View {
                     description: Text(message)
                 )
             case .loaded:
-                // Vis kun vagter der ikke er slut
-                let upcomingShifts = viewModel.shifts.filter { $0.endsAt > .now }
-                
-                if upcomingShifts.isEmpty {
+                if viewModel.shifts.isEmpty {
                     ContentUnavailableView(
                         "Ingen vagter",
                         systemImage: "calendar",
@@ -31,7 +28,7 @@ struct MyShiftsView: View {
                     )
                 } else {
                     // Grupper vagterne pr dag
-                    let days = Dictionary(grouping: upcomingShifts) { shift in
+                    let days = Dictionary(grouping: viewModel.shifts) { shift in
                         Calendar.current.startOfDay(for: shift.startsAt)
                     }
                     

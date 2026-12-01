@@ -67,7 +67,7 @@ final class EditShiftViewModel {
         do {
             try await shiftService.editShift(companyId: companyId, shift: shift)
             
-            if let index = shiftStore.shifts.firstIndex(where: { $0.id == shift.id }) {
+            if shift.endsAt > .now, let index = shiftStore.shifts.firstIndex(where: { $0.id == shift.id }) {
                 shiftStore.shifts[index] = shift
             }
             

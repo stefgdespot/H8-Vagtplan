@@ -16,7 +16,7 @@ nonisolated final class MockShiftService: ShiftServiceProtocol {
             throw error
         }
         
-        return Shift.mockShifts
+        return Shift.mockShifts.filter { $0.endsAt > .now }
     }
     
     func fetchEmployeeShifts(companyId: String, userId: String) async throws -> [Shift] {
@@ -26,7 +26,7 @@ nonisolated final class MockShiftService: ShiftServiceProtocol {
             throw error
         }
         
-        return Shift.mockShifts
+        return Shift.mockShifts.filter { $0.endsAt > .now }
     }
     
     func fetchAvailableShifts(companyId: String) async throws -> [Shift] {
