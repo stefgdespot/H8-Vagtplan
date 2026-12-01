@@ -14,6 +14,7 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
                 .whereField("endsAt", isGreaterThan: Date.now)
                 .getDocuments()
             
+            // Prøver at lave Firestore data om til Shift modellen, hvis det fejler, så fejler hele kaldet.
             return try snapshot.documents.map { document in
                 try document.data(as: Shift.self)
             }
@@ -42,7 +43,21 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     }
     
     func fetchAvailableShifts(companyId: String) async throws -> [Shift] {
-        []
+        do {
+            let snapshot = try await Firestore.firestore()
+                .collection("companies")
+                .document(companyId)
+                .collection("shifts")
+                .whereField("status", isEqualTo: ShiftStatus.available.rawValue)
+                .whereField("endsAt", isGreaterThan: Date.now)
+                .getDocuments()
+            
+            return try snapshot.documents.map { document in
+                try document.data(as: Shift.self)
+            }
+        } catch {
+            throw FirestoreError(error: error)
+        }
     }
 
     /// Gemmer vagten som et dokument i virksomhedens shifts subcollection.
