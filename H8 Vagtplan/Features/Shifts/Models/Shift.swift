@@ -11,15 +11,23 @@ struct Shift: Identifiable, Codable, Hashable {
     
     static let mockShift = Shift(
         id: "shiftId",
-        startsAt: Calendar.current.date(bySettingHour: 8, minute: 45, second: 0, of: .now) ?? .now,
-        endsAt: Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: .now) ?? .now,
+        startsAt: Calendar.current.date(bySettingHour: 8, minute: 45, second: 0, of: .now.addingTimeInterval(60 * 60 * 24)) ?? .now,
+        endsAt: Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: .now.addingTimeInterval(60 * 60 * 24)) ?? .now,
         employeeId: "employeeId",
         status: .assigned
+    )
+
+    static let mockAvailableShift = Shift(
+        id: "shiftId2",
+        startsAt: mockShift.startsAt,
+        endsAt: mockShift.endsAt,
+        employeeId: "employeeId",
+        status: .available
     )
     
     static let mockShifts: [Shift] = [
         mockShift,
-        .init(id: "shiftId2", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available),
+        mockAvailableShift,
         .init(id: "shiftId3", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available, calledOffBy: "employeeId"),
         .init(id: "shiftId4", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .assigned),
         .init(id: "shiftId5", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available)

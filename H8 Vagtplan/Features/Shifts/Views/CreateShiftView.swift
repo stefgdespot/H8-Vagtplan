@@ -110,7 +110,7 @@ struct CreateShiftView: View {
     let shiftService = MockShiftService()
 
     return NavigationStack {
-        CreateShiftView(userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
+        CreateShiftView(userStore: userStore, shiftStore: ShiftStore(), shiftService: shiftService)
     }
     .environment(employeeStore)
 }
@@ -125,7 +125,7 @@ struct CreateShiftView: View {
     let shiftService = MockShiftService(error: FirestoreError.unknown)
 
     return NavigationStack {
-        CreateShiftView(userStore: userStore, shiftStore: ShiftStore(shiftService: shiftService), shiftService: shiftService)
+        CreateShiftView(userStore: userStore, shiftStore: ShiftStore(), shiftService: shiftService)
     }
     .environment(employeeStore)
 }

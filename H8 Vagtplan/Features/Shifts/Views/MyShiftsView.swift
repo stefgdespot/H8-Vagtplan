@@ -3,8 +3,11 @@ import SwiftUI
 struct MyShiftsView: View {
     @State private var viewModel: MyShiftsViewModel
     
-    init(userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
-        _viewModel = State(initialValue: MyShiftsViewModel(userStore: userStore, shiftService: shiftService))
+    private let shiftStore: ShiftStore
+    
+    init(userStore: UserStore, shiftStore: ShiftStore, shiftService: ShiftServiceProtocol = ShiftService()) {
+        _viewModel = State(initialValue: MyShiftsViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: shiftService))
+        self.shiftStore = shiftStore
     }
     
     var body: some View {
@@ -20,10 +23,7 @@ struct MyShiftsView: View {
                     description: Text(message)
                 )
             case .loaded:
-                // Vis kun vagter der ikke er slut
-                let upcomingShifts = viewModel.shifts.filter { $0.endsAt > .now }
-                
-                if upcomingShifts.isEmpty {
+                if shiftStore.myShifts.isEmpty {
                     ContentUnavailableView(
                         "Ingen vagter",
                         systemImage: "calendar",
@@ -31,7 +31,7 @@ struct MyShiftsView: View {
                     )
                 } else {
                     // Grupper vagterne pr dag
-                    let days = Dictionary(grouping: upcomingShifts) { shift in
+                    let days = Dictionary(grouping: shiftStore.myShifts) { shift in
                         Calendar.current.startOfDay(for: shift.startsAt)
                     }
                     
@@ -44,7 +44,7 @@ struct MyShiftsView: View {
                                     
                                     Spacer()
                                     
-                                    if viewModel.isLoading {
+                                    if viewModel.isLoadingShiftId == shift.id {
                                         ProgressView()
                                     } else {
                                         Button("Meld afbud") {
@@ -52,6 +52,7 @@ struct MyShiftsView: View {
                                         }
                                         .buttonStyle(.plain)
                                         .foregroundStyle(.red)
+                                        .disabled(viewModel.isLoadingShiftId != nil)
                                     }
                                 }
                             }
@@ -93,7 +94,7 @@ struct MyShiftsView: View {
     userStore.currentUser = .mockEmployeeUser
     
     return NavigationStack {
-        MyShiftsView(userStore: userStore, shiftService: MockShiftService())
+        MyShiftsView(userStore: userStore, shiftStore: ShiftStore(), shiftService: MockShiftService())
     }
 }
 
@@ -102,6 +103,6 @@ struct MyShiftsView: View {
     userStore.currentUser = .mockEmployeeUser
     
     return NavigationStack {
-        MyShiftsView(userStore: userStore, shiftService: MockShiftService(error: FirestoreError.unknown))
+        MyShiftsView(userStore: userStore, shiftStore: ShiftStore(), shiftService: MockShiftService(error: FirestoreError.unknown))
     }
 }

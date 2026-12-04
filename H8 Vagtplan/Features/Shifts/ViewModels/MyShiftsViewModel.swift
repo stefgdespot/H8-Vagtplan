@@ -10,16 +10,17 @@ final class MyShiftsViewModel {
         var id: Self { self }
     }
     
+    private let shiftStore: ShiftStore
     private let userStore: UserStore
     private let shiftService: ShiftServiceProtocol
     
-    private(set) var shifts: [Shift] = []
     private(set) var loadingState: LoadingState = .loading
     private(set) var hasLoaded = false
     var alert: AlertType?
-    private(set) var isLoading = false
+    private(set) var isLoadingShiftId: String?
     
-    init(userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
+    init(shiftStore: ShiftStore, userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
+        self.shiftStore = shiftStore
         self.userStore = userStore
         self.shiftService = shiftService
     }
@@ -37,12 +38,8 @@ final class MyShiftsViewModel {
             return
         }
         
-        isLoading = true
-        
-        defer { isLoading = false }
-        
         do {
-            shifts = try await shiftService.fetchEmployeeShifts(companyId: companyId, userId: userId)
+            shiftStore.myShifts = try await shiftService.fetchEmployeeShifts(companyId: companyId, userId: userId)
             loadingState = .loaded
             hasLoaded = true
         } catch {
@@ -56,9 +53,17 @@ final class MyShiftsViewModel {
             return
         }
         
+        isLoadingShiftId = shift.id
+        
+        defer { isLoadingShiftId = nil }
+        
         do {
-            try await shiftService.callOffShift(companyId: companyId, shift: shift)
-            shifts.removeAll(where: { $0.id == shift.id })
+            let calledOffShift = try await shiftService.callOffShift(companyId: companyId, shift: shift)
+            shiftStore.myShifts.removeAll { $0.id == shift.id }
+            
+            if calledOffShift.endsAt > .now {
+                shiftStore.availableShifts.append(calledOffShift)
+            }
         } catch {
             alert = .error(error.localizedDescription)
         }

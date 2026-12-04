@@ -9,12 +9,12 @@ struct DutyScheduleViewModelTests {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = .mockOwnerUser
         
-        let shiftStore = ShiftStore(shiftService: MockShiftService())
-        let vm = DutyScheduleViewModel(shiftStore: shiftStore, userStore: userStore)
+        let shiftStore = ShiftStore()
+        let vm = DutyScheduleViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: MockShiftService())
         
         await vm.fetchShifts()
         
-        #expect(shiftStore.shifts.count == 5)
+        #expect(shiftStore.dutyScheduleShifts.count == 5)
     }
     
     /// Unit test for at vagterne ikke hentes når det fejler.
@@ -23,24 +23,24 @@ struct DutyScheduleViewModelTests {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = .mockOwnerUser
 
-        let shiftStore = ShiftStore(shiftService: MockShiftService(error: FirestoreError.unknown))
-        let vm = DutyScheduleViewModel(shiftStore: shiftStore, userStore: userStore)
+        let shiftStore = ShiftStore()
+        let vm = DutyScheduleViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: MockShiftService(error: FirestoreError.unknown))
 
         await vm.fetchShifts()
 
-        #expect(shiftStore.shifts.isEmpty)
+        #expect(shiftStore.dutyScheduleShifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
     
     /// Unit test for at vagterne ikke hentes og fejler fordi brugeren ikke har en virksomhed.
     @Test("fetchShifts fails when user does not have company")
     func fetchShiftsFailsWhenUserDoesNotHaveCompany() async {
-        let shiftStore = ShiftStore(shiftService: MockShiftService())
-        let vm = DutyScheduleViewModel(shiftStore: shiftStore, userStore: UserStore(userService: MockUserService()))
+        let shiftStore = ShiftStore()
+        let vm = DutyScheduleViewModel(shiftStore: shiftStore, userStore: UserStore(userService: MockUserService()), shiftService: MockShiftService())
         
         await vm.fetchShifts()
         
-        #expect(shiftStore.shifts.isEmpty)
+        #expect(shiftStore.dutyScheduleShifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
     
@@ -51,7 +51,7 @@ struct DutyScheduleViewModelTests {
         userStore.currentUser = .mockOwnerUser
         
         let service = MockShiftService()
-        let vm = DutyScheduleViewModel(shiftStore: ShiftStore(shiftService: service), userStore: userStore)
+        let vm = DutyScheduleViewModel(shiftStore: ShiftStore(), userStore: userStore, shiftService: service)
         
         await vm.fetchShifts()
         await vm.fetchShifts()
@@ -66,7 +66,7 @@ struct DutyScheduleViewModelTests {
         userStore.currentUser = .mockOwnerUser
         
         let service = MockShiftService()
-        let vm = DutyScheduleViewModel(shiftStore: ShiftStore(shiftService: service), userStore: userStore)
+        let vm = DutyScheduleViewModel(shiftStore: ShiftStore(), userStore: userStore, shiftService: service)
         
         await vm.fetchShifts()
         await vm.refresh()

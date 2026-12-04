@@ -1,14 +1,20 @@
 import Foundation
 import FirebaseFirestore
 
-/// Står for at oprette vagter, redigere vagter, slette vagter hente vagter og melde afbud for virksomheden med Firebase Firestore.
+/// Står for at oprette vagter, redigere vagter, slette vagter, hente vagter (Vagtplan (chef), medarbejderens vagter, ledige vagter), tage vagt og melde afbud for virksomheden med Firebase Firestore.
 nonisolated final class ShiftService: ShiftServiceProtocol {
     
     /// Henter vagter fra en virksomhed.
     func fetchShifts(companyId: String) async throws -> [Shift] {
         do {
-            let snapshot = try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").getDocuments()
+            let snapshot = try await Firestore.firestore()
+                .collection("companies")
+                .document(companyId)
+                .collection("shifts")
+                .whereField("endsAt", isGreaterThan: Date.now)
+                .getDocuments()
             
+            // Prøver at lave Firestore data om til Shift modellen, hvis det fejler, så fejler hele kaldet.
             return try snapshot.documents.map { document in
                 try document.data(as: Shift.self)
             }
@@ -25,6 +31,25 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
                 .collection("shifts")
                 .whereField("employeeId", isEqualTo: userId)
                 .whereField("status", isEqualTo: ShiftStatus.assigned.rawValue)
+                .whereField("endsAt", isGreaterThan: Date.now)
+                .getDocuments()
+            
+            return try snapshot.documents.map { document in
+                try document.data(as: Shift.self)
+            }
+        } catch {
+            throw FirestoreError(error: error)
+        }
+    }
+    
+    func fetchAvailableShifts(companyId: String) async throws -> [Shift] {
+        do {
+            let snapshot = try await Firestore.firestore()
+                .collection("companies")
+                .document(companyId)
+                .collection("shifts")
+                .whereField("status", isEqualTo: ShiftStatus.available.rawValue)
+                .whereField("endsAt", isGreaterThan: Date.now)
                 .getDocuments()
             
             return try snapshot.documents.map { document in
@@ -85,7 +110,7 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     }
     
     /// Melde afbud på sin vagt så den bliver ledig igen.
-    func callOffShift(companyId: String, shift: Shift) async throws {
+    func callOffShift(companyId: String, shift: Shift) async throws -> Shift {
         guard let shiftId = shift.id else {
             throw ShiftError.shiftNotFound
         }
@@ -103,5 +128,32 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
         } catch {
             throw FirestoreError(error: error)
         }
+        
+        var calledOffShift = shift
+        calledOffShift.status = .available
+        calledOffShift.employeeId = nil
+        calledOffShift.calledOffBy = employeeId
+        return calledOffShift
+    }
+    
+    /// Tage en vagt
+    func takeShift(companyId: String, shift: Shift, userId: String) async throws -> Shift {
+        guard let shiftId = shift.id else {
+            throw ShiftError.shiftNotFound
+        }
+        
+        do {
+            try await Firestore.firestore().collection("companies").document(companyId).collection("shifts").document(shiftId).updateData([
+                "status": ShiftStatus.assigned.rawValue,
+                "employeeId": userId
+            ])
+        } catch {
+            throw FirestoreError(error: error)
+        }
+        
+        var takenShift = shift
+        takenShift.status = .assigned
+        takenShift.employeeId = userId
+        return takenShift
     }
 }

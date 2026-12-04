@@ -4,16 +4,14 @@ import SwiftUI
 struct DutyScheduleView: View {
     @Environment(EmployeeStore.self) private var employeeStore
     
-    @State private var shiftStore: ShiftStore
     @State private var viewModel: DutyScheduleViewModel
     
+    private let shiftStore: ShiftStore
     private let userStore: UserStore
     
-    init(userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
-        let shiftStore = ShiftStore(shiftService: shiftService)
-        
-        _shiftStore = State(initialValue: shiftStore)
-        _viewModel = State(initialValue: DutyScheduleViewModel(shiftStore: shiftStore, userStore: userStore))
+    init(userStore: UserStore, shiftStore: ShiftStore, shiftService: ShiftServiceProtocol = ShiftService()) {
+        _viewModel = State(initialValue: DutyScheduleViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: shiftService))
+        self.shiftStore = shiftStore
         self.userStore = userStore
     }
 
@@ -30,10 +28,7 @@ struct DutyScheduleView: View {
                     description: Text(message)
                 )
             case .loaded:
-                // Vis kun vagter der ikke er slut
-                let upcomingShifts = shiftStore.shifts.filter { $0.endsAt > .now }
-                
-                if upcomingShifts.isEmpty {
+                if shiftStore.dutyScheduleShifts.isEmpty {
                     ContentUnavailableView(
                         "Ingen vagter",
                         systemImage: "calendar",
@@ -41,7 +36,7 @@ struct DutyScheduleView: View {
                     )
                 } else {
                     // Grupper vagterne pr dag
-                    let days = Dictionary(grouping: upcomingShifts) { shift in
+                    let days = Dictionary(grouping: shiftStore.dutyScheduleShifts) { shift in
                         Calendar.current.startOfDay(for: shift.startsAt)
                     }
                     
@@ -93,7 +88,7 @@ struct DutyScheduleView: View {
     employeeStore.loadingState = .loaded
     
     return NavigationStack {
-        DutyScheduleView(userStore: userStore, shiftService: MockShiftService())
+        DutyScheduleView(userStore: userStore, shiftStore: ShiftStore(), shiftService: MockShiftService())
     }
     .environment(employeeStore)
 }
@@ -103,7 +98,7 @@ struct DutyScheduleView: View {
     userStore.currentUser = .mockOwnerUser
     
     return NavigationStack {
-        DutyScheduleView(userStore: userStore, shiftService: MockShiftService(error: FirestoreError.unknown))
+        DutyScheduleView(userStore: userStore, shiftStore: ShiftStore(), shiftService: MockShiftService(error: FirestoreError.unknown))
     }
     .environment(EmployeeStore(employeeService: MockEmployeeService(error: FirestoreError.unknown)))
 }

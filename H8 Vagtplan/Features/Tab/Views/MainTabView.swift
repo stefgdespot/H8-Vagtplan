@@ -5,6 +5,7 @@ struct MainTabView: View {
     
     @State private var companyStore: CompanyStore
     @State private var employeeStore: EmployeeStore
+    @State private var shiftStore = ShiftStore()
     @State private var mainTabViewModel: MainTabViewModel
     
     private let userStore: UserStore
@@ -23,7 +24,7 @@ struct MainTabView: View {
             if userStore.currentUser?.role == .owner {
                 Tab("Vagtplan", systemImage: "calendar", value: .dutySchedule) {
                     NavigationStack {
-                        DutyScheduleView(userStore: userStore)
+                        DutyScheduleView(userStore: userStore, shiftStore: shiftStore)
                     }
                 }
                 
@@ -37,13 +38,13 @@ struct MainTabView: View {
             if userStore.currentUser?.role == .employee {
                 Tab("Mine vagter", systemImage: "calendar", value: .myShifts) {
                     NavigationStack {
-                        MyShiftsView(userStore: userStore)
+                        MyShiftsView(userStore: userStore, shiftStore: shiftStore)
                     }
                 }
                 
                 Tab("Ledige vagter", systemImage: "calendar.badge.plus", value: .availableShits) {
                     NavigationStack {
-                        Text("Ledige vagter")
+                        AvailableShiftsView(userStore: userStore, shiftStore: shiftStore)
                     }
                 }
             }
