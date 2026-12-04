@@ -14,7 +14,7 @@ struct DutyScheduleViewModelTests {
         
         await vm.fetchShifts()
         
-        #expect(shiftStore.shifts.count == 5)
+        #expect(shiftStore.dutyScheduleShifts.count == 5)
     }
     
     /// Unit test for at vagterne ikke hentes når det fejler.
@@ -28,7 +28,7 @@ struct DutyScheduleViewModelTests {
 
         await vm.fetchShifts()
 
-        #expect(shiftStore.shifts.isEmpty)
+        #expect(shiftStore.dutyScheduleShifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
     
@@ -40,7 +40,7 @@ struct DutyScheduleViewModelTests {
         
         await vm.fetchShifts()
         
-        #expect(shiftStore.shifts.isEmpty)
+        #expect(shiftStore.dutyScheduleShifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
     

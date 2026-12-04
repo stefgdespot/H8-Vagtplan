@@ -25,7 +25,7 @@ final class DutyScheduleViewModel {
         }
         
         do {
-            shiftStore.shifts = try await shiftService.fetchShifts(companyId: companyId)
+            shiftStore.dutyScheduleShifts = try await shiftService.fetchShifts(companyId: companyId)
             loadingState = .loaded
             hasLoaded = true
         } catch {

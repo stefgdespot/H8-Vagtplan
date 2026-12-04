@@ -67,8 +67,8 @@ final class EditShiftViewModel {
         do {
             try await shiftService.editShift(companyId: companyId, shift: shift)
             
-            if shift.endsAt > .now, let index = shiftStore.shifts.firstIndex(where: { $0.id == shift.id }) {
-                shiftStore.shifts[index] = shift
+            if shift.endsAt > .now, let index = shiftStore.dutyScheduleShifts.firstIndex(where: { $0.id == shift.id }) {
+                shiftStore.dutyScheduleShifts[index] = shift
             }
             
             return true
@@ -90,8 +90,8 @@ final class EditShiftViewModel {
         
         do {
             try await shiftService.deleteShift(companyId: companyId, shift: shift)
-            if let index = shiftStore.shifts.firstIndex(where: { $0.id == shift.id }) {
-                shiftStore.shifts.remove(at: index)
+            if let index = shiftStore.dutyScheduleShifts.firstIndex(where: { $0.id == shift.id }) {
+                shiftStore.dutyScheduleShifts.remove(at: index)
             }
             return true
         } catch {

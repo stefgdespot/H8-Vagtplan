@@ -69,7 +69,7 @@ struct EditShiftViewModelTests {
 
         let shiftService = MockShiftService()
         let shiftStore = ShiftStore()
-        shiftStore.shifts = [.mockShift]
+        shiftStore.dutyScheduleShifts = [.mockShift]
 
         let vm = EditShiftViewModel(userStore: userStore, shiftStore: shiftStore, shiftService: shiftService)
 
@@ -77,7 +77,7 @@ struct EditShiftViewModelTests {
 
         #expect(success)
         #expect(vm.alert == nil)
-        #expect(shiftStore.shifts.isEmpty)
+        #expect(shiftStore.dutyScheduleShifts.isEmpty)
     }
 
     /// Unit test for at kaldet fejler når vagten ikke kan slettes.
@@ -89,7 +89,7 @@ struct EditShiftViewModelTests {
         let error = FirestoreError.unknown
         let shiftService = MockShiftService(error: error)
         let shiftStore = ShiftStore()
-        shiftStore.shifts = [.mockShift]
+        shiftStore.dutyScheduleShifts = [.mockShift]
 
         let vm = EditShiftViewModel(userStore: userStore, shiftStore: shiftStore, shiftService: shiftService)
 
@@ -97,6 +97,6 @@ struct EditShiftViewModelTests {
 
         #expect(!success)
         #expect(vm.alert == .error(error.localizedDescription))
-        #expect(shiftStore.shifts.count == 1)
+        #expect(shiftStore.dutyScheduleShifts.count == 1)
     }
 }

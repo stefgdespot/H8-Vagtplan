@@ -72,7 +72,7 @@ final class CreateShiftViewModel {
             try await shiftService.createShift(companyId: companyId, shift: shift)
             
             if shift.endsAt > .now {
-                shiftStore.shifts.append(shift)
+                shiftStore.dutyScheduleShifts.append(shift)
             }
             
             return true
