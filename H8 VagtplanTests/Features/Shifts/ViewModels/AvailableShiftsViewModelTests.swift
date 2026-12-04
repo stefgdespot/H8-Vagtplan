@@ -45,4 +45,19 @@ struct AvailableShiftsViewModelTests {
         #expect(shiftStore.availableShifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
+    
+    /// Unit test for at ledige vagter ikke hentes når brugeren ikke har en virksomhed.
+    @Test("fetchAvailableShifts fails when user does not have company")
+    func fetchAvailableShiftsFailsWhenUserDoesNotHaveCompany() async {
+        let userStore = UserStore(userService: MockUserService())
+        userStore.currentUser = User(id: "employeeId", name: "John Doe", email: "johndoe@mail.com", createdAt: .now, companyId: nil, role: .employee)
+
+        let shiftStore = ShiftStore()
+        let vm = AvailableShiftsViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: MockShiftService())
+
+        await vm.fetchAvailableShifts()
+
+        #expect(shiftStore.availableShifts.isEmpty)
+        #expect(!vm.hasLoaded)
+    }
 }
