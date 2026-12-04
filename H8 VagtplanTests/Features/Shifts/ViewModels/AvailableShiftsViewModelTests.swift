@@ -33,4 +33,16 @@ struct AvailableShiftsViewModelTests {
         #expect(shiftStore.availableShifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
+    
+    /// Unit test for at ledige vagter ikke hentes når brugeren ikke er logget ind.
+    @Test("fetchAvailableShifts fails when user is not logged in")
+    func fetchAvailableShiftsFailsWhenUserIsNotLoggedIn() async {
+        let shiftStore = ShiftStore()
+        let vm = AvailableShiftsViewModel(shiftStore: shiftStore, userStore: UserStore(userService: MockUserService()), shiftService: MockShiftService())
+
+        await vm.fetchAvailableShifts()
+
+        #expect(shiftStore.availableShifts.isEmpty)
+        #expect(!vm.hasLoaded)
+    }
 }
