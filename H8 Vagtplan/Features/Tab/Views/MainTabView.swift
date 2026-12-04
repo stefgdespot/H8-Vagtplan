@@ -38,13 +38,13 @@ struct MainTabView: View {
             if userStore.currentUser?.role == .employee {
                 Tab("Mine vagter", systemImage: "calendar", value: .myShifts) {
                     NavigationStack {
-                        MyShiftsView(userStore: userStore)
+                        MyShiftsView(userStore: userStore, shiftStore: shiftStore)
                     }
                 }
                 
                 Tab("Ledige vagter", systemImage: "calendar.badge.plus", value: .availableShits) {
                     NavigationStack {
-                        AvailableShiftsView(userStore: userStore)
+                        AvailableShiftsView(userStore: userStore, shiftStore: shiftStore)
                     }
                 }
             }

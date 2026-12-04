@@ -10,6 +10,7 @@ final class AvailableShiftsViewModel {
         var id: Self { self }
     }
     
+    private let shiftStore: ShiftStore
     private let userStore: UserStore
     private let shiftService: ShiftServiceProtocol
     
@@ -19,7 +20,8 @@ final class AvailableShiftsViewModel {
     var alert: AlertType?
     private(set) var isLoadingShiftId: String?
     
-    init(userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
+    init(shiftStore: ShiftStore, userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
+        self.shiftStore = shiftStore
         self.userStore = userStore
         self.shiftService = shiftService
     }
@@ -62,8 +64,12 @@ final class AvailableShiftsViewModel {
         defer { isLoadingShiftId = nil }
         
         do {
-            try await shiftService.takeShift(companyId: companyId, shift: shift, userId: userId)
+            let takenShift = try await shiftService.takeShift(companyId: companyId, shift: shift, userId: userId)
             shifts.removeAll { $0.id == shift.id }
+            
+            if takenShift.endsAt > .now {
+                shiftStore.myShifts.append(takenShift)
+            }
         } catch {
             alert = .error(error.localizedDescription)
         }

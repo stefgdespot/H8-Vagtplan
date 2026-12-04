@@ -10,11 +10,12 @@ struct MyShiftsViewModelTests {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = .mockEmployeeUser
 
-        let vm = MyShiftsViewModel(userStore: userStore, shiftService: MockShiftService())
+        let shiftStore = ShiftStore()
+        let vm = MyShiftsViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: MockShiftService())
 
         await vm.fetchEmployeeShifts()
 
-        #expect(vm.shifts.count == 5)
+        #expect(shiftStore.myShifts.count == 5)
         #expect(vm.hasLoaded)
     }
     
@@ -24,22 +25,24 @@ struct MyShiftsViewModelTests {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = .mockEmployeeUser
 
-        let vm = MyShiftsViewModel(userStore: userStore, shiftService: MockShiftService(error: FirestoreError.unknown))
+        let shiftStore = ShiftStore()
+        let vm = MyShiftsViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: MockShiftService(error: FirestoreError.unknown))
 
         await vm.fetchEmployeeShifts()
 
-        #expect(vm.shifts.isEmpty)
+        #expect(shiftStore.myShifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
     
     /// Unit test for at vagterne ikke hentes når brugeren ikke er logget ind.
     @Test("fetchEmployeeShifts fails when user is not logged in")
     func fetchEmployeeShiftsFailsWhenUserIsNotLoggedIn() async {
-        let vm = MyShiftsViewModel(userStore: UserStore(userService: MockUserService()), shiftService: MockShiftService())
+        let shiftStore = ShiftStore()
+        let vm = MyShiftsViewModel(shiftStore: shiftStore, userStore: UserStore(userService: MockUserService()), shiftService: MockShiftService())
 
         await vm.fetchEmployeeShifts()
 
-        #expect(vm.shifts.isEmpty)
+        #expect(shiftStore.myShifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
     
@@ -49,11 +52,12 @@ struct MyShiftsViewModelTests {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = User(id: "employeeId", name: "John Doe", email: "johndoe@mail.com", createdAt: .now, companyId: nil, role: .employee)
 
-        let vm = MyShiftsViewModel(userStore: userStore, shiftService: MockShiftService())
+        let shiftStore = ShiftStore()
+        let vm = MyShiftsViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: MockShiftService())
 
         await vm.fetchEmployeeShifts()
 
-        #expect(vm.shifts.isEmpty)
+        #expect(shiftStore.myShifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
     
@@ -64,7 +68,7 @@ struct MyShiftsViewModelTests {
         userStore.currentUser = .mockEmployeeUser
 
         let service = MockShiftService()
-        let vm = MyShiftsViewModel(userStore: userStore, shiftService: service)
+        let vm = MyShiftsViewModel(shiftStore: ShiftStore(), userStore: userStore, shiftService: service)
 
         await vm.fetchEmployeeShifts()
         await vm.fetchEmployeeShifts()
@@ -79,7 +83,7 @@ struct MyShiftsViewModelTests {
         userStore.currentUser = .mockEmployeeUser
 
         let service = MockShiftService()
-        let vm = MyShiftsViewModel(userStore: userStore, shiftService: service)
+        let vm = MyShiftsViewModel(shiftStore: ShiftStore(), userStore: userStore, shiftService: service)
 
         await vm.fetchEmployeeShifts()
         await vm.refresh()
@@ -93,13 +97,14 @@ struct MyShiftsViewModelTests {
         let userStore = UserStore(userService: MockUserService())
         userStore.currentUser = .mockEmployeeUser
 
-        let vm = MyShiftsViewModel(userStore: userStore, shiftService: MockShiftService())
+        let shiftStore = ShiftStore()
+        let vm = MyShiftsViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: MockShiftService())
 
         await vm.fetchEmployeeShifts()
         await vm.callOffShift(shift: .mockShift)
 
         #expect(vm.alert == nil)
-        #expect(vm.shifts.count == 4)
+        #expect(shiftStore.myShifts.count == 4)
     }
 
     /// Unit test for at vagten bliver i listen når afbuddet fejler.
@@ -110,13 +115,14 @@ struct MyShiftsViewModelTests {
 
         let error = FirestoreError.unknown
         let service = MockShiftService()
-        let vm = MyShiftsViewModel(userStore: userStore, shiftService: service)
+        let shiftStore = ShiftStore()
+        let vm = MyShiftsViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: service)
 
         await vm.fetchEmployeeShifts()
         service.error = error
         await vm.callOffShift(shift: .mockShift)
 
         #expect(vm.alert == .error(error.localizedDescription))
-        #expect(vm.shifts.count == 5)
+        #expect(shiftStore.myShifts.count == 5)
     }
 }

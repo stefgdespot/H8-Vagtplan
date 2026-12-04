@@ -131,7 +131,7 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     }
     
     /// Tage en vagt
-    func takeShift(companyId: String, shift: Shift, userId: String) async throws {
+    func takeShift(companyId: String, shift: Shift, userId: String) async throws -> Shift {
         guard let shiftId = shift.id else {
             throw ShiftError.shiftNotFound
         }
@@ -144,5 +144,10 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
         } catch {
             throw FirestoreError(error: error)
         }
+        
+        var takenShift = shift
+        takenShift.status = .assigned
+        takenShift.employeeId = userId
+        return takenShift
     }
 }

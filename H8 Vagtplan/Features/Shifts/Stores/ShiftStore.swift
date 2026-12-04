@@ -4,4 +4,5 @@ import Foundation
 @Observable
 final class ShiftStore {
     var dutyScheduleShifts: [Shift] = []
+    var myShifts: [Shift] = []
 }

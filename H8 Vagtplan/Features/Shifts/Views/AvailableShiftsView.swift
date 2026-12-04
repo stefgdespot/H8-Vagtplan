@@ -3,8 +3,8 @@ import SwiftUI
 struct AvailableShiftsView: View {
     @State private var viewModel: AvailableShiftsViewModel
     
-    init(userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
-        _viewModel = State(initialValue: AvailableShiftsViewModel(userStore: userStore, shiftService: shiftService))
+    init(userStore: UserStore, shiftStore: ShiftStore, shiftService: ShiftServiceProtocol = ShiftService()) {
+        _viewModel = State(initialValue: AvailableShiftsViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: shiftService))
     }
     
     var body: some View {
@@ -98,7 +98,7 @@ struct AvailableShiftsView: View {
     userStore.currentUser = .mockEmployeeUser
     
     return NavigationStack {
-        AvailableShiftsView(userStore: userStore, shiftService: MockShiftService())
+        AvailableShiftsView(userStore: userStore, shiftStore: ShiftStore(), shiftService: MockShiftService())
     }
 }
 
@@ -107,6 +107,6 @@ struct AvailableShiftsView: View {
     userStore.currentUser = .mockEmployeeUser
     
     return NavigationStack {
-        AvailableShiftsView(userStore: userStore, shiftService: MockShiftService(error: FirestoreError.unknown))
+        AvailableShiftsView(userStore: userStore, shiftStore: ShiftStore(), shiftService: MockShiftService(error: FirestoreError.unknown))
     }
 }

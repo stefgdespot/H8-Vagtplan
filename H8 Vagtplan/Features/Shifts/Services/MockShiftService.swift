@@ -66,9 +66,14 @@ nonisolated final class MockShiftService: ShiftServiceProtocol {
         }
     }
     
-    func takeShift(companyId: String, shift: Shift, userId: String) async throws {
+    func takeShift(companyId: String, shift: Shift, userId: String) async throws -> Shift {
         if let error {
             throw error
         }
+        
+        var takenShift = shift
+        takenShift.status = .assigned
+        takenShift.employeeId = userId
+        return takenShift
     }
 }
