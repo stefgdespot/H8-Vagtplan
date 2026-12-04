@@ -75,4 +75,19 @@ struct AvailableShiftsViewModelTests {
 
         #expect(service.fetchCount == 1)
     }
+    
+    /// Unit test for at refresh henter ledige vagter igen.
+    @Test("refresh fetches available shifts again")
+    func refreshFetchesAvailableShiftsAgain() async {
+        let userStore = UserStore(userService: MockUserService())
+        userStore.currentUser = .mockEmployeeUser
+
+        let service = MockShiftService()
+        let vm = AvailableShiftsViewModel(shiftStore: ShiftStore(), userStore: userStore, shiftService: service)
+
+        await vm.fetchAvailableShifts()
+        await vm.refresh()
+
+        #expect(service.fetchCount == 2)
+    }
 }
