@@ -1,6 +1,6 @@
 import Foundation
 
-enum LoadingState {
+enum LoadingState: Equatable {
     case loading
     case loaded
     case failed(String)

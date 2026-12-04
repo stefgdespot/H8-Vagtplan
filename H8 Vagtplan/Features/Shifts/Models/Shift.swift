@@ -16,10 +16,18 @@ struct Shift: Identifiable, Codable, Hashable {
         employeeId: "employeeId",
         status: .assigned
     )
+
+    static let mockAvailableShift = Shift(
+        id: "shiftId2",
+        startsAt: mockShift.startsAt,
+        endsAt: mockShift.endsAt,
+        employeeId: "employeeId",
+        status: .available
+    )
     
     static let mockShifts: [Shift] = [
         mockShift,
-        .init(id: "shiftId2", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available),
+        mockAvailableShift,
         .init(id: "shiftId3", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available, calledOffBy: "employeeId"),
         .init(id: "shiftId4", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .assigned),
         .init(id: "shiftId5", startsAt: mockShift.startsAt, endsAt: mockShift.endsAt, employeeId: "employeeId", status: .available)
