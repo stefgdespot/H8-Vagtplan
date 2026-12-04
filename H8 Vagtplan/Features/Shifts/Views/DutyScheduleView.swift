@@ -4,16 +4,14 @@ import SwiftUI
 struct DutyScheduleView: View {
     @Environment(EmployeeStore.self) private var employeeStore
     
-    @State private var shiftStore: ShiftStore
     @State private var viewModel: DutyScheduleViewModel
     
+    private let shiftStore: ShiftStore
     private let userStore: UserStore
     
-    init(userStore: UserStore, shiftService: ShiftServiceProtocol = ShiftService()) {
-        let shiftStore = ShiftStore()
-        
-        _shiftStore = State(initialValue: shiftStore)
+    init(userStore: UserStore, shiftStore: ShiftStore, shiftService: ShiftServiceProtocol = ShiftService()) {
         _viewModel = State(initialValue: DutyScheduleViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: shiftService))
+        self.shiftStore = shiftStore
         self.userStore = userStore
     }
 
@@ -90,7 +88,7 @@ struct DutyScheduleView: View {
     employeeStore.loadingState = .loaded
     
     return NavigationStack {
-        DutyScheduleView(userStore: userStore, shiftService: MockShiftService())
+        DutyScheduleView(userStore: userStore, shiftStore: ShiftStore(), shiftService: MockShiftService())
     }
     .environment(employeeStore)
 }
@@ -100,7 +98,7 @@ struct DutyScheduleView: View {
     userStore.currentUser = .mockOwnerUser
     
     return NavigationStack {
-        DutyScheduleView(userStore: userStore, shiftService: MockShiftService(error: FirestoreError.unknown))
+        DutyScheduleView(userStore: userStore, shiftStore: ShiftStore(), shiftService: MockShiftService(error: FirestoreError.unknown))
     }
     .environment(EmployeeStore(employeeService: MockEmployeeService(error: FirestoreError.unknown)))
 }
