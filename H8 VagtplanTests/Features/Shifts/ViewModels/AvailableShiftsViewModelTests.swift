@@ -60,4 +60,19 @@ struct AvailableShiftsViewModelTests {
         #expect(shiftStore.availableShifts.isEmpty)
         #expect(!vm.hasLoaded)
     }
+    
+    /// Unit test for at ledige vagter ikke hentes igen.
+    @Test("fetchAvailableShifts does not fetch again")
+    func fetchAvailableShiftsDoesNotFetchAgain() async {
+        let userStore = UserStore(userService: MockUserService())
+        userStore.currentUser = .mockEmployeeUser
+
+        let service = MockShiftService()
+        let vm = AvailableShiftsViewModel(shiftStore: ShiftStore(), userStore: userStore, shiftService: service)
+
+        await vm.fetchAvailableShifts()
+        await vm.fetchAvailableShifts()
+
+        #expect(service.fetchCount == 1)
+    }
 }
