@@ -58,8 +58,12 @@ final class MyShiftsViewModel {
         defer { isLoadingShiftId = nil }
         
         do {
-            try await shiftService.callOffShift(companyId: companyId, shift: shift)
+            let calledOffShift = try await shiftService.callOffShift(companyId: companyId, shift: shift)
             shiftStore.myShifts.removeAll { $0.id == shift.id }
+            
+            if calledOffShift.endsAt > .now {
+                shiftStore.availableShifts.append(calledOffShift)
+            }
         } catch {
             alert = .error(error.localizedDescription)
         }

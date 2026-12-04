@@ -110,7 +110,7 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
     }
     
     /// Melde afbud på sin vagt så den bliver ledig igen.
-    func callOffShift(companyId: String, shift: Shift) async throws {
+    func callOffShift(companyId: String, shift: Shift) async throws -> Shift {
         guard let shiftId = shift.id else {
             throw ShiftError.shiftNotFound
         }
@@ -128,6 +128,12 @@ nonisolated final class ShiftService: ShiftServiceProtocol {
         } catch {
             throw FirestoreError(error: error)
         }
+        
+        var calledOffShift = shift
+        calledOffShift.status = .available
+        calledOffShift.employeeId = nil
+        calledOffShift.calledOffBy = employeeId
+        return calledOffShift
     }
     
     /// Tage en vagt

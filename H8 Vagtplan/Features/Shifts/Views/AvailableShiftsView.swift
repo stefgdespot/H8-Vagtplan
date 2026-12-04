@@ -3,8 +3,11 @@ import SwiftUI
 struct AvailableShiftsView: View {
     @State private var viewModel: AvailableShiftsViewModel
     
+    private let shiftStore: ShiftStore
+    
     init(userStore: UserStore, shiftStore: ShiftStore, shiftService: ShiftServiceProtocol = ShiftService()) {
         _viewModel = State(initialValue: AvailableShiftsViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: shiftService))
+        self.shiftStore = shiftStore
     }
     
     var body: some View {
@@ -21,7 +24,7 @@ struct AvailableShiftsView: View {
                 )
             case .loaded:
                 // Vis kun vagter der ikke er slut
-                let upcomingShifts = viewModel.shifts.filter { $0.endsAt > .now }
+                let upcomingShifts = shiftStore.availableShifts.filter { $0.endsAt > .now }
                 
                 if upcomingShifts.isEmpty {
                     ContentUnavailableView(

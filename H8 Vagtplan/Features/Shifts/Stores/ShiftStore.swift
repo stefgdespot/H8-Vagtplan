@@ -5,4 +5,5 @@ import Foundation
 final class ShiftStore {
     var dutyScheduleShifts: [Shift] = []
     var myShifts: [Shift] = []
+    var availableShifts: [Shift] = []
 }

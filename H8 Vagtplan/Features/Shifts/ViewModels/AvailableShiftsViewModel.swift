@@ -14,7 +14,6 @@ final class AvailableShiftsViewModel {
     private let userStore: UserStore
     private let shiftService: ShiftServiceProtocol
     
-    var shifts: [Shift] = []
     private(set) var loadingState: LoadingState = .loading
     private(set) var hasLoaded = false
     var alert: AlertType?
@@ -35,7 +34,7 @@ final class AvailableShiftsViewModel {
         }
         
         do {
-            shifts = try await shiftService.fetchAvailableShifts(companyId: companyId)
+            shiftStore.availableShifts = try await shiftService.fetchAvailableShifts(companyId: companyId)
             loadingState = .loaded
             hasLoaded = true
         } catch {
@@ -65,7 +64,7 @@ final class AvailableShiftsViewModel {
         
         do {
             let takenShift = try await shiftService.takeShift(companyId: companyId, shift: shift, userId: userId)
-            shifts.removeAll { $0.id == shift.id }
+            shiftStore.availableShifts.removeAll { $0.id == shift.id }
             
             if takenShift.endsAt > .now {
                 shiftStore.myShifts.append(takenShift)
