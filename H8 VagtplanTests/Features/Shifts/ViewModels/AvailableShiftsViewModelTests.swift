@@ -18,4 +18,19 @@ struct AvailableShiftsViewModelTests {
         #expect(shiftStore.availableShifts.count == 3)
         #expect(vm.hasLoaded)
     }
+    
+    /// Unit test for at vagterne ikke hentes når det fejler.
+    @Test("fetchAvailableShifts fails")
+    func fetchAvailableShiftsFails() async {
+        let userStore = UserStore(userService: MockUserService())
+        userStore.currentUser = .mockEmployeeUser
+
+        let shiftStore = ShiftStore()
+        let vm = AvailableShiftsViewModel(shiftStore: shiftStore, userStore: userStore, shiftService: MockShiftService(error: FirestoreError.unknown))
+
+        await vm.fetchAvailableShifts()
+
+        #expect(shiftStore.availableShifts.isEmpty)
+        #expect(!vm.hasLoaded)
+    }
 }
